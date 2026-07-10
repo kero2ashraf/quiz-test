@@ -43,7 +43,6 @@
             position: relative;
         }
 
-        /* Spiral binding signature element */
         .spiral {
             position: absolute;
             left: -34px;
@@ -424,7 +423,6 @@
             color: #9AA3B8;
         }
 
-        /* ---------- Student info block ---------- */
         .student-info {
             background: #fff;
             border: 1px solid var(--paper-line);
@@ -494,7 +492,6 @@
             display: block;
         }
 
-        /* ---------- Results page ---------- */
         #resultsPage {
             display: none;
         }
@@ -621,6 +618,37 @@
             margin-bottom: 30px;
         }
 
+        .wr-row {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--paper-line);
+        }
+
+        .wr-row:last-of-type {
+            border-bottom: none;
+        }
+
+        .wr-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .wr-score {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12.5px;
+            color: var(--teal);
+            white-space: nowrap;
+        }
+
+        .wr-feedback {
+            margin-top: 4px;
+            font-size: 13px;
+            color: var(--ink-soft);
+        }
+
         .results-actions {
             text-align: center;
             padding-top: 24px;
@@ -660,7 +688,6 @@
             <div class="ring"></div>
         </div>
 
-        <!-- ===================== QUIZ PAGE ===================== -->
         <div class="page" id="quizPage">
             <svg class="molecule" width="86" height="72" viewBox="0 0 86 72" fill="none">
                 <circle cx="20" cy="46" r="9" fill="#B23A3A" />
@@ -689,7 +716,6 @@
                 </div>
             </header>
 
-            <!-- STUDENT INFO -->
             <div class="student-info">
                 <div class="si-label">Student information</div>
                 <div class="si-row">
@@ -705,7 +731,6 @@
                 <div class="si-error-msg" id="siError">Please enter your name and phone number before submitting.</div>
             </div>
 
-            <!-- SECTION 1 -->
             <section class="block">
                 <div class="block-head"><span class="block-num">01</span>
                     <h2>Matter, mass &amp; volume</h2>
@@ -749,7 +774,6 @@
                 </div>
             </section>
 
-            <!-- SECTION 2 -->
             <section class="block">
                 <div class="block-head"><span class="block-num">02</span>
                     <h2>Shape, fluidity &amp; fluids</h2>
@@ -799,7 +823,6 @@
                 </div>
             </section>
 
-            <!-- SECTION 3 -->
             <section class="block">
                 <div class="block-head"><span class="block-num">03</span>
                     <h2>Compressibility &amp; volume</h2>
@@ -839,7 +862,6 @@
                 </div>
             </section>
 
-            <!-- SECTION 4 -->
             <section class="block">
                 <div class="block-head"><span class="block-num">04</span>
                     <h2>Diffusion</h2>
@@ -908,7 +930,6 @@
                 </div>
             </section>
 
-            <!-- SECTION 5 -->
             <section class="block">
                 <div class="block-head"><span class="block-num">05</span>
                     <h2>The particle model &amp; particle theory</h2>
@@ -961,7 +982,6 @@
                 </div>
             </section>
 
-            <!-- SECTION 6 -->
             <section class="block">
                 <div class="block-head"><span class="block-num">06</span>
                     <h2>Cause &amp; effect: particle behavior and properties</h2>
@@ -999,7 +1019,6 @@
                 </div>
             </section>
 
-            <!-- SECTION 7 -->
             <section class="block">
                 <div class="block-head"><span class="block-num">07</span>
                     <h2>Brownian motion &amp; plasma</h2>
@@ -1059,7 +1078,6 @@
             <footer class="sign">Unit 1 · Matter and Energy — Lesson 1: States of Matter</footer>
         </div>
 
-        <!-- ===================== RESULTS PAGE ===================== -->
         <div class="page" id="resultsPage">
             <div class="results-hero">
                 <div class="eyebrow">
@@ -1087,12 +1105,17 @@
                 <div id="rsBreakdown"></div>
             </div>
 
+            <div class="breakdown">
+                <h3>Written answers</h3>
+                <div id="rsWritten"></div>
+            </div>
+
             <div class="written-note">
                 <b
                     style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:4px;">
-                    Written questions</b>
-                This quiz includes 9 written questions that aren't auto-graded. Go back and use "Show model answer" on
-                each one to self-check, or hand this notebook to your teacher for review.
+                    Note</b>
+                Written answers above were auto-graded by Claude for a quick estimate. Have your teacher review them for
+                a final grade.
             </div>
 
             <div class="results-actions">
@@ -1104,7 +1127,7 @@
     </div>
 
     <script>
-        const WRITTEN_MAX = 2; // points per written / scenario question
+        const WRITTEN_MAX = 2;
 
         const nameInput = document.getElementById('studentName');
         const phoneInput = document.getElementById('studentPhone');
@@ -1163,13 +1186,11 @@
         function collectWrittenItems() {
             const items = [];
             document.querySelectorAll('.q.written, .q.scenario').forEach(q => {
-                const qNumMatch = q.querySelector('.q-text').textContent.trim().match(/^(\d+)\./);
-                const qNum = qNumMatch ? qNumMatch[1] : '';
                 const qText = q.querySelector('.q-text').textContent.replace(/\(written\)/i, '').trim();
                 const studentAnswer = q.querySelector('textarea').value.trim();
                 const modelAnswerRaw = q.querySelector('.model-answer').textContent;
                 const modelAnswer = modelAnswerRaw.replace(/^Model answer/i, '').trim();
-                items.push({ id: q.id, num: qNum, question: qText, modelAnswer, studentAnswer });
+                items.push({ id: q.id, question: qText, modelAnswer, studentAnswer });
             });
             return items;
         }
@@ -1246,7 +1267,6 @@
             const overallScore = objScore + writtenScore;
             const overallPossible = objPossible + writtenPossible;
 
-            // Populate results header
             document.getElementById('rsName').textContent = name;
             document.getElementById('rsPhone').textContent = phone;
             document.getElementById('rsDate').textContent = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
@@ -1254,7 +1274,6 @@
             const pct = overallPossible ? Math.round((overallScore / overallPossible) * 100) : 0;
             document.getElementById('rsPct').textContent = pct + '%';
 
-            // Objective breakdown
             const bdContainer = document.getElementById('rsBreakdown');
             bdContainer.innerHTML = '';
             sectionResults.forEach(sr => {
@@ -1273,7 +1292,6 @@
             objRow.innerHTML = `<div class="bd-title"><b>Objective total</b></div><div class="bd-bar"></div><div class="bd-score"><b>${objScore}/${objPossible}</b></div>`;
             bdContainer.appendChild(objRow);
 
-            // Written answers grading list
             const wrContainer = document.getElementById('rsWritten');
             wrContainer.innerHTML = '';
             const itemById = {};
@@ -1299,7 +1317,6 @@
             submitBtn.disabled = false;
             submitBtn.textContent = 'Submit quiz';
 
-            // Swap pages
             document.getElementById('quizPage').style.display = 'none';
             document.getElementById('resultsPage').style.display = 'block';
             window.scrollTo({ top: 0, behavior: 'smooth' });
