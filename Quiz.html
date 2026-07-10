@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>States of Matter — Lab Notebook Quiz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --paper: #FBF7EE;
+            --paper-line: #E4DCC8;
+            --ink: #1E2A44;
+            --ink-soft: #4A5573;
+            --red: #B23A3A;
+            --red-soft: #D8635F;
+            --teal: #2F8B7D;
+            --teal-soft: #E3F2EE;
+            --amber: #C98A2C;
+            --amber-soft: #FBEFDA;
+            --wrong-soft: #FBE7E5;
+            --shadow: 0 1px 0 rgba(30, 42, 68, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: linear-gradient(180deg, #EFE7D5 0%, #E7DEC9 100%);
+            font-family: 'Inter', sans-serif;
+            color: var(--ink);
+            padding: 40px 16px 80px;
+        }
+
+        .binder {
+            max-width: 880px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* Spiral binding signature element */
+        .spiral {
+            position: absolute;
+            left: -34px;
+            top: 60px;
+            bottom: 60px;
+            width: 26px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            z-index: 5;
+        }
+
+        .spiral .ring {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 4px solid #9AA3B8;
+            background: transparent;
+            box-shadow: inset 0 0 0 4px var(--paper);
+        }
+
+        @media (max-width: 700px) {
+            .spiral {
+                display: none;
+            }
+        }
+
+        .page {
+            background: var(--paper);
+            border-radius: 6px;
+            box-shadow: 0 20px 50px -20px rgba(30, 42, 68, 0.35), 0 2px 0 rgba(30, 42, 68, 0.05);
+            padding: 56px 56px 48px 64px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page::before {
+            content: "";
+            position: absolute;
+            left: 40px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--red-soft);
+            opacity: 0.55;
+        }
+
+        @media (max-width: 700px) {
+            .page {
+                padding: 40px 22px 40px 34px;
+            }
+
+            .page::before {
+                left: 18px;
+            }
+        }
+
+        header.hero {
+            padding-bottom: 28px;
+            border-bottom: 1px dashed var(--paper-line);
+            margin-bottom: 32px;
+        }
+
+        .eyebrow {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12.5px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--red);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .eyebrow svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        h1 {
+            font-family: 'Fraunces', serif;
+            font-weight: 700;
+            font-size: clamp(32px, 5vw, 46px);
+            line-height: 1.05;
+            margin: 10px 0 12px;
+            color: var(--ink);
+        }
+
+        .subtitle {
+            font-size: 15.5px;
+            color: var(--ink-soft);
+            max-width: 56ch;
+            line-height: 1.55;
+        }
+
+        .meta-row {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12.5px;
+            color: var(--ink-soft);
+        }
+
+        .meta-row span b {
+            color: var(--ink);
+        }
+
+        .molecule {
+            position: absolute;
+            right: 40px;
+            top: 40px;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 700px) {
+            .molecule {
+                display: none;
+            }
+        }
+
+        section.block {
+            margin-bottom: 40px;
+        }
+
+        .block-head {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .block-num {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 600;
+            font-size: 13px;
+            color: #fff;
+            background: var(--ink);
+            padding: 3px 9px;
+            border-radius: 3px;
+            letter-spacing: 0.04em;
+        }
+
+        .block-head h2 {
+            font-family: 'Fraunces', serif;
+            font-weight: 600;
+            font-style: italic;
+            font-size: 22px;
+            margin: 0;
+            color: var(--ink);
+        }
+
+        .block-hint {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11.5px;
+            color: var(--ink-soft);
+            margin: -8px 0 16px 0;
+            padding-left: 2px;
+        }
+
+        .q {
+            background: #fff;
+            border: 1px solid var(--paper-line);
+            border-radius: 8px;
+            padding: 18px 20px 20px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow);
+        }
+
+        .q.written {
+            border-left: 3px solid var(--amber);
+        }
+
+        .q.scenario {
+            border-left: 3px solid var(--teal);
+        }
+
+        .q.objective {
+            border-left: 3px solid var(--red-soft);
+        }
+
+        .q-tag {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10.5px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 3px;
+            margin-bottom: 8px;
+        }
+
+        .tag-mcq {
+            background: var(--wrong-soft);
+            color: var(--red);
+        }
+
+        .tag-tf {
+            background: var(--wrong-soft);
+            color: var(--red);
+        }
+
+        .tag-reason {
+            background: var(--amber-soft);
+            color: #8C5D1A;
+        }
+
+        .tag-happens {
+            background: var(--teal-soft);
+            color: var(--teal);
+        }
+
+        .q-text {
+            font-size: 15.5px;
+            font-weight: 600;
+            line-height: 1.5;
+            color: var(--ink);
+            margin-bottom: 12px;
+        }
+
+        .q-text .pts {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 500;
+            font-size: 11.5px;
+            color: var(--ink-soft);
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border: 1px solid var(--paper-line);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14.5px;
+            transition: border-color .15s, background .15s;
+        }
+
+        .option:hover {
+            border-color: var(--ink-soft);
+        }
+
+        .option input {
+            accent-color: var(--ink);
+        }
+
+        .option.correct-mark {
+            background: var(--teal-soft);
+            border-color: var(--teal);
+        }
+
+        .option.wrong-mark {
+            background: var(--wrong-soft);
+            border-color: var(--red-soft);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 78px;
+            border: 1px solid var(--paper-line);
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            resize: vertical;
+            background: #FEFDFA;
+        }
+
+        textarea:focus {
+            outline: 2px solid var(--ink-soft);
+            outline-offset: 1px;
+        }
+
+        .reveal-btn {
+            margin-top: 10px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            background: none;
+            border: 1px solid var(--ink);
+            color: var(--ink);
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .reveal-btn:hover {
+            background: var(--ink);
+            color: #fff;
+        }
+
+        .model-answer {
+            display: none;
+            margin-top: 12px;
+            padding: 12px 14px;
+            background: var(--amber-soft);
+            border-left: 3px solid var(--amber);
+            border-radius: 4px;
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: #4A3410;
+        }
+
+        .model-answer.show {
+            display: block;
+        }
+
+        .model-answer b {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 4px;
+            color: #8C5D1A;
+        }
+
+        .feedback-line {
+            margin-top: 8px;
+            font-size: 12.5px;
+            font-family: 'IBM Plex Mono', monospace;
+            display: none;
+        }
+
+        .feedback-line.show {
+            display: block;
+        }
+
+        .feedback-line.ok {
+            color: var(--teal);
+        }
+
+        .feedback-line.no {
+            color: var(--red);
+        }
+
+        .submit-wrap {
+            text-align: center;
+            margin-top: 44px;
+            padding-top: 32px;
+            border-top: 1px dashed var(--paper-line);
+        }
+
+        #submitBtn {
+            font-family: 'Fraunces', serif;
+            font-weight: 600;
+            font-size: 17px;
+            background: var(--ink);
+            color: #fff;
+            border: none;
+            padding: 14px 38px;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px -8px rgba(30, 42, 68, 0.5);
+            transition: transform .15s;
+        }
+
+        #submitBtn:hover {
+            transform: translateY(-1px);
+        }
+
+        #submitBtn:active {
+            transform: translateY(0);
+        }
+
+        footer.sign {
+            text-align: center;
+            margin-top: 26px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11.5px;
+            color: #9AA3B8;
+        }
+
+        /* ---------- Student info block ---------- */
+        .student-info {
+            background: #fff;
+            border: 1px solid var(--paper-line);
+            border-radius: 8px;
+            padding: 20px 20px 22px;
+            margin-bottom: 34px;
+            box-shadow: var(--shadow);
+            border-left: 3px solid var(--ink);
+        }
+
+        .student-info .si-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--ink-soft);
+            margin-bottom: 12px;
+        }
+
+        .si-row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .si-field {
+            flex: 1 1 220px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .si-field label {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .si-field input {
+            border: 1px solid var(--paper-line);
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14.5px;
+            background: #FEFDFA;
+        }
+
+        .si-field input:focus {
+            outline: 2px solid var(--ink-soft);
+            outline-offset: 1px;
+        }
+
+        .si-field input.field-error {
+            border-color: var(--red);
+            background: var(--wrong-soft);
+        }
+
+        .si-error-msg {
+            display: none;
+            margin-top: 10px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            color: var(--red);
+        }
+
+        .si-error-msg.show {
+            display: block;
+        }
+
+        /* ---------- Results page ---------- */
+        #resultsPage {
+            display: none;
+        }
+
+        .results-hero {
+            text-align: center;
+            padding-bottom: 26px;
+            border-bottom: 1px dashed var(--paper-line);
+            margin-bottom: 30px;
+        }
+
+        .results-hero .eyebrow {
+            justify-content: center;
+        }
+
+        .results-student {
+            display: flex;
+            justify-content: center;
+            gap: 28px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 13px;
+            color: var(--ink-soft);
+        }
+
+        .results-student span b {
+            color: var(--ink);
+        }
+
+        .score-hero {
+            text-align: center;
+            margin: 8px 0 36px;
+        }
+
+        .score-hero .big {
+            font-family: 'Fraunces', serif;
+            font-weight: 700;
+            font-size: 64px;
+            color: var(--ink);
+            line-height: 1;
+        }
+
+        .score-hero .label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--ink-soft);
+            margin-top: 6px;
+        }
+
+        .score-hero .pct {
+            display: inline-block;
+            margin-top: 10px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 13px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: var(--teal-soft);
+            color: var(--teal);
+        }
+
+        .breakdown {
+            margin-bottom: 30px;
+        }
+
+        .breakdown h3 {
+            font-family: 'Fraunces', serif;
+            font-weight: 600;
+            font-style: italic;
+            font-size: 18px;
+            margin: 0 0 14px;
+            color: var(--ink);
+        }
+
+        .bd-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--paper-line);
+            font-size: 14px;
+        }
+
+        .bd-row:last-child {
+            border-bottom: none;
+        }
+
+        .bd-row .bd-title {
+            flex: 1;
+            color: var(--ink);
+        }
+
+        .bd-row .bd-score {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12.5px;
+            color: var(--ink-soft);
+            min-width: 44px;
+            text-align: right;
+        }
+
+        .bd-bar {
+            width: 120px;
+            height: 6px;
+            border-radius: 4px;
+            background: var(--paper-line);
+            overflow: hidden;
+        }
+
+        .bd-bar-fill {
+            height: 100%;
+            background: var(--teal);
+        }
+
+        .written-note {
+            background: var(--amber-soft);
+            border-left: 3px solid var(--amber);
+            border-radius: 4px;
+            padding: 14px 16px;
+            font-size: 13.5px;
+            line-height: 1.55;
+            color: #4A3410;
+            margin-bottom: 30px;
+        }
+
+        .results-actions {
+            text-align: center;
+            padding-top: 24px;
+            border-top: 1px dashed var(--paper-line);
+        }
+
+        .retake-btn {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 13px;
+            background: none;
+            border: 1px solid var(--ink);
+            color: var(--ink);
+            padding: 10px 24px;
+            border-radius: 24px;
+            cursor: pointer;
+        }
+
+        .retake-btn:hover {
+            background: var(--ink);
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="binder">
+        <div class="spiral" aria-hidden="true">
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="ring"></div>
+        </div>
+
+        <!-- ===================== QUIZ PAGE ===================== -->
+        <div class="page" id="quizPage">
+            <svg class="molecule" width="86" height="72" viewBox="0 0 86 72" fill="none">
+                <circle cx="20" cy="46" r="9" fill="#B23A3A" />
+                <circle cx="46" cy="20" r="12" fill="#1E2A44" />
+                <circle cx="68" cy="50" r="8" fill="#2F8B7D" />
+                <line x1="20" y1="46" x2="46" y2="20" stroke="#C9BFA6" stroke-width="2" />
+                <line x1="46" y1="20" x2="68" y2="50" stroke="#C9BFA6" stroke-width="2" />
+            </svg>
+
+            <header class="hero">
+                <div class="eyebrow">
+                    <svg viewBox="0 0 16 16" fill="none">
+                        <circle cx="8" cy="8" r="6" stroke="#B23A3A" stroke-width="1.6" />
+                    </svg>
+                    Unit 1 · Lesson 1 — Lab Notebook Quiz
+                </div>
+                <h1>States of Matter</h1>
+                <p class="subtitle">A graded check-in on solids, liquids, gases, the particle model, diffusion, and
+                    plasma. Objective questions are auto-scored; written questions ask you to reason it out in your own
+                    words — reveal the model answer to self-check or hand this to your teacher.</p>
+                <div class="meta-row">
+                    <span>Type: <b>Mixed</b></span>
+                    <span>Sections: <b>7</b></span>
+                    <span>Objective points: <b>21</b></span>
+                    <span>Written questions: <b>9</b></span>
+                </div>
+            </header>
+
+            <!-- STUDENT INFO -->
+            <div class="student-info">
+                <div class="si-label">Student information</div>
+                <div class="si-row">
+                    <div class="si-field">
+                        <label for="studentName">Full name</label>
+                        <input type="text" id="studentName" placeholder="e.g. Mariam Adel" autocomplete="name">
+                    </div>
+                    <div class="si-field">
+                        <label for="studentPhone">Phone number</label>
+                        <input type="tel" id="studentPhone" placeholder="e.g. 010 1234 5678" autocomplete="tel">
+                    </div>
+                </div>
+                <div class="si-error-msg" id="siError">Please enter your name and phone number before submitting.</div>
+            </div>
+
+            <!-- SECTION 1 -->
+            <section class="block">
+                <div class="block-head"><span class="block-num">01</span>
+                    <h2>Matter, mass &amp; volume</h2>
+                </div>
+
+                <div class="q objective" data-correct="b">
+                    <span class="q-tag tag-mcq">Multiple choice</span>
+                    <div class="q-text">1. What is the best definition of matter? <span class="pts">(1 pt)</span></div>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="q1" value="a"> Anything that can be seen with
+                            the naked eye</label>
+                        <label class="option"><input type="radio" name="q1" value="b"> Anything that has mass and
+                            occupies space (volume)</label>
+                        <label class="option"><input type="radio" name="q1" value="c"> Anything that flows and takes the
+                            shape of a container</label>
+                    </div>
+                    <div class="feedback-line"></div>
+                </div>
+
+                <div class="q objective" data-correct="a">
+                    <span class="q-tag tag-mcq">Multiple choice</span>
+                    <div class="q-text">2. Which quantity stays constant no matter where an object is taken? <span
+                            class="pts">(1 pt)</span></div>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="q2" value="a"> Mass</label>
+                        <label class="option"><input type="radio" name="q2" value="b"> Weight</label>
+                        <label class="option"><input type="radio" name="q2" value="c"> Shape</label>
+                    </div>
+                    <div class="feedback-line"></div>
+                </div>
+
+                <div class="q written" id="wq1">
+                    <span class="q-tag tag-reason">Give reason for</span>
+                    <div class="q-text">3. Give a reason for classifying both mass and volume as properties of matter,
+                        rather than just one of them. <span class="pts">(written)</span></div>
+                    <textarea placeholder="Type your reasoning here..."></textarea>
+                    <div class="model-answer"><b>Model answer</b>Matter is defined as anything with mass AND volume —
+                        mass alone doesn't guarantee something occupies space in the way matter does, and volume alone
+                        doesn't guarantee it has mass (e.g. an empty region of space has volume but no mass). Both
+                        properties together are needed to identify matter.</div>
+                </div>
+            </section>
+
+            <!-- SECTION 2 -->
+            <section class="block">
+                <div class="block-head"><span class="block-num">02</span>
+                    <h2>Shape, fluidity &amp; fluids</h2>
+                </div>
+
+                <div class="q objective" data-correct="c">
+                    <span class="q-tag tag-mcq">Multiple choice</span>
+                    <div class="q-text">4. Which state of matter does NOT take the shape of its container? <span
+                            class="pts">(1 pt)</span></div>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="q4" value="a"> Liquid</label>
+                        <label class="option"><input type="radio" name="q4" value="b"> Gas</label>
+                        <label class="option"><input type="radio" name="q4" value="c"> Solid</label>
+                    </div>
+                    <div class="feedback-line"></div>
+                </div>
+
+                <div class="q objective" data-correct="false">
+                    <span class="q-tag tag-tf">True / False</span>
+                    <div class="q-text">5. True or False: A liquid's volume changes depending on the shape of the
+                        container it is poured into. <span class="pts">(1 pt)</span></div>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="q5" value="true"> True</label>
+                        <label class="option"><input type="radio" name="q5" value="false"> False</label>
+                    </div>
+                    <div class="feedback-line"></div>
+                </div>
+
+                <div class="q written" id="wq2">
+                    <span class="q-tag tag-reason">Give reason for</span>
+                    <div class="q-text">6. Give a reason for grouping liquids and gases together under the single term
+                        "fluids." <span class="pts">(written)</span></div>
+                    <textarea placeholder="Type your reasoning here..."></textarea>
+                    <div class="model-answer"><b>Model answer</b>Liquids and gases are both grouped as fluids because
+                        they share the property of flowability — both can flow and change their shape to match the
+                        container that holds them, unlike solids which keep a fixed shape.</div>
+                </div>
+
+                <div class="q scenario" id="wq3">
+                    <span class="q-tag tag-happens">What happens when</span>
+                    <div class="q-text">7. What happens when a fixed volume of gas is transferred from a small flask
+                        into a much larger container? <span class="pts">(written)</span></div>
+                    <textarea placeholder="Describe what happens..."></textarea>
+                    <div class="model-answer"><b>Model answer</b>The gas expands and spreads out to fill the entire new
+                        container. Because gas particles have very weak attractive forces and move freely, the gas takes
+                        on both the shape and the full volume of whatever container it's placed in.</div>
+                </div>
+            </section>
+
+            <!-- SECTION 3 -->
+            <section class="block">
+                <div class="block-head"><span class="block-num">03</span>
+                    <h2>Compressibility &amp; volume</h2>
+                </div>
+                <div class="block-hint">Based on the syringe investigation (air, water, fine sand)</div>
+
+                <div class="q objective" data-correct="b">
+                    <span class="q-tag tag-mcq">Multiple choice</span>
+                    <div class="q-text">8. In the syringe investigation, which substance compressed most easily? <span
+                            class="pts">(1 pt)</span></div>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="q8" value="a"> Fine sand</label>
+                        <label class="option"><input type="radio" name="q8" value="b"> Air</label>
+                        <label class="option"><input type="radio" name="q8" value="c"> Water</label>
+                    </div>
+                    <div class="feedback-line"></div>
+                </div>
+
+                <div class="q scenario" id="wq4">
+                    <span class="q-tag tag-happens">What happens when</span>
+                    <div class="q-text">9. What happens to the volume of a gas-filled syringe when you push the piston
+                        down? <span class="pts">(written)</span></div>
+                    <textarea placeholder="Describe what happens..."></textarea>
+                    <div class="model-answer"><b>Model answer</b>The volume decreases — the gas compresses easily
+                        because its particles are far apart, so pushing the piston forces those large gaps to shrink
+                        without needing to compress the particles themselves.</div>
+                </div>
+
+                <div class="q written" id="wq5">
+                    <span class="q-tag tag-reason">Give reason for</span>
+                    <div class="q-text">10. Give a reason why the water in the syringe barely compresses when the piston
+                        is pressed. <span class="pts">(written)</span></div>
+                    <textarea placeholder="Type your reasoning here..."></textarea>
+                    <div class="model-answer"><b>Model answer</b>In a liquid, particles are already packed relatively
+                        close together with little empty space between them, so there is very little room left to
+                        squeeze the particles into — this makes water almost incompressible.</div>
+                </div>
+            </section>
+
+            <!-- SECTION 4 -->
+            <section class="block">
+                <div class="block-head"><span class="block-num">04</span>
+                    <h2>Diffusion</h2>
+                </div>
+
+                <div class="q objective" data-correct="b">
+                    <span class="q-tag tag-mcq">Multiple choice</span>
+                    <div class="q-text">11. Diffusion is best described as: <span class="pts">(1 pt)</span></div>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="q11" value="a"> Particles moving from low to
+                            high concentration</label>
+                        <label class="option"><input type="radio" name="q11" value="b"> Particles moving from high to
+                            low concentration until evenly spread</label>
+                        <label class="option"><input type="radio" name="q11" value="c"> Particles vibrating in a fixed
+                            position</label>
+                    </div>
+                    <div class="feedback-line"></div>
+                </div>
+
+                <div class="q objective" data-correct="c">
+                    <span class="q-tag tag-mcq">Multiple choice</span>
+                    <div class="q-text">12. Rank the states from fastest to slowest diffusion: <span class="pts">(1
+                            pt)</span></div>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="q12" value="a"> Solid &gt; liquid &gt;
+                            gas</label>
+                        <label class="option"><input type="radio" name="q12" value="b"> Liquid &gt; gas &gt;
+                            solid</label>
+                        <label class="option"><input type="radio" name="q12" value="c"> Gas &gt; liquid &gt;
+                            solid</label>
+                    </div>
+                    <div class="feedback-line"></div>
+                </div>
+
+                <div class="q scenario" id="wq6">
+                    <span class="q-tag tag-happens">What happens when</span>
+                    <div class="q-text">13. What happens when a potassium permanganate crystal is dropped into a beaker
+                        of still water and left undisturbed? <span class="pts">(written)</span></div>
+                    <textarea placeholder="Describe what happens..."></textarea>
+                    <div class="model-answer"><b>Model answer</b>The purple color slowly spreads outward from the
+                        crystal until it eventually colors the whole beaker of water evenly. This happens through
+                        diffusion — dissolved particles move from the area of high concentration near the crystal to
+                        areas of low concentration.</div>
+                </div>
+
+                <div class="q written" id="wq7">
+                    <span class="q-tag tag-reason">Give reason for</span>
+                    <div class="q-text">14. Give a reason why diffusion happens much faster in gases than in solids.
+                        <span class="pts">(written)</span>
+                    </div>
+                    <textarea placeholder="Type your reasoning here..."></textarea>
+                    <div class="model-answer"><b>Model answer</b>Gas particles have very weak attractive forces and
+                        large spaces between them, so they move quickly and freely in all directions. Solid particles
+                        are tightly packed with strong attractive forces and can only vibrate in a fixed position, so
+                        they cannot travel to spread out — making diffusion in solids extremely slow.</div>
+                </div>
+
+                <div class="q written" id="wq8">
+                    <span class="q-tag tag-reason">Give reason for</span>
+                    <div class="q-text">15. Give a reason why raising the temperature of a substance speeds up
+                        diffusion. <span class="pts">(written)</span></div>
+                    <textarea placeholder="Type your reasoning here..."></textarea>
+                    <div class="model-answer"><b>Model answer</b>Higher temperature gives particles more kinetic energy,
+                        so they move faster. Faster-moving particles spread from high to low concentration more quickly,
+                        speeding up diffusion.</div>
+                </div>
+            </section>
+
+            <!-- SECTION 5 -->
+            <section class="block">
+                <div class="block-head"><span class="block-num">05</span>
+                    <h2>The particle model &amp; particle theory</h2>
+                </div>
+
+                <div class="q objective" data-correct="a">
+                    <span class="q-tag tag-mcq">Multiple choice</span>
+                    <div class="q-text">16. Helium (He) is an example of a: <span class="pts">(1 pt)</span></div>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="q16" value="a"> Monatomic particle</label>
+                        <label class="option"><input type="radio" name="q16" value="b"> Polyatomic molecule</label>
+                        <label class="option"><input type="radio" name="q16" value="c"> Plasma particle</label>
+                    </div>
+                    <div class="feedback-line"></div>
+                </div>
+
+                <div class="q objective" data-correct="b">
+                    <span class="q-tag tag-mcq">Multiple choice</span>
+                    <div class="q-text">17. Which of these is NOT one of the five assumptions of the particle theory of
+                        matter? <span class="pts">(1 pt)</span></div>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="q17" value="a"> Particles are too small to see
+                            with the naked eye</label>
+                        <label class="option"><input type="radio" name="q17" value="b"> Particles of different
+                            substances are always identical to each other</label>
+                        <label class="option"><input type="radio" name="q17" value="c"> Particles are in continuous
+                            motion</label>
+                    </div>
+                    <div class="feedback-line"></div>
+                </div>
+
+                <div class="q written" id="wq9">
+                    <span class="q-tag tag-reason">Give reason for</span>
+                    <div class="q-text">18. Give a reason why scientists' assumptions about matter eventually become
+                        established as scientific theories. <span class="pts">(written)</span></div>
+                    <textarea placeholder="Type your reasoning here..."></textarea>
+                    <div class="model-answer"><b>Model answer</b>Scientists propose assumptions to explain natural
+                        phenomena. When an assumption succeeds repeatedly at explaining many different observed
+                        behaviors — as the particle theory does for solids, liquids, and gases — it becomes accepted and
+                        established as a scientific theory.</div>
+                </div>
+
+                <div class="q scenario" id="wq10">
+                    <span class="q-tag tag-happens">What happens when</span>
+                    <div class="q-text">19. What happens between two particles as attractive forces pull them closer
+                        together, according to the particle theory? <span class="pts">(written)</span></div>
+                    <textarea placeholder="Describe what happens..."></textarea>
+                    <div class="model-answer"><b>Model answer</b>The attraction forces between the particles do work to
+                        pull them together, and this energy is stored between them as potential energy.</div>
+                </div>
+            </section>
+
+            <!-- SECTION 6 -->
+            <section class="block">
+                <div class="block-head"><span class="block-num">06</span>
+                    <h2>Cause &amp; effect: particle behavior and properties</h2>
+                </div>
+
+                <div class="q written" id="wq11">
+                    <span class="q-tag tag-reason">Give reason for</span>
+                    <div class="q-text">20. Give a reason why solids have a fixed shape and do not flow. <span
+                            class="pts">(written)</span></div>
+                    <textarea placeholder="Type your reasoning here..."></textarea>
+                    <div class="model-answer"><b>Model answer</b>In solids, the attraction forces between particles are
+                        very strong and hold them tightly together. The particles can only vibrate in fixed positions
+                        rather than move past one another, so the solid keeps a fixed shape and does not flow.</div>
+                </div>
+
+                <div class="q written" id="wq12">
+                    <span class="q-tag tag-reason">Give reason for</span>
+                    <div class="q-text">21. Give a reason why gases are highly compressible while liquids are almost
+                        incompressible. <span class="pts">(written)</span></div>
+                    <textarea placeholder="Type your reasoning here..."></textarea>
+                    <div class="model-answer"><b>Model answer</b>Gas particles have very large spaces between them, so
+                        applying pressure can push those particles much closer together, reducing volume easily. Liquid
+                        particles are already close together with very little empty space, so there is almost no room
+                        left to compress.</div>
+                </div>
+
+                <div class="q scenario" id="wq13">
+                    <span class="q-tag tag-happens">What happens when</span>
+                    <div class="q-text">22. What happens to the particles of a gas when pressure is applied, without
+                        changing the size of the particles themselves? <span class="pts">(written)</span></div>
+                    <textarea placeholder="Describe what happens..."></textarea>
+                    <div class="model-answer"><b>Model answer</b>The particles are pushed closer together, shrinking the
+                        empty spaces between them, which reduces the overall volume of the gas — the particles
+                        themselves stay the same size.</div>
+                </div>
+            </section>
+
+            <!-- SECTION 7 -->
+            <section class="block">
+                <div class="block-head"><span class="block-num">07</span>
+                    <h2>Brownian motion &amp; plasma</h2>
+                </div>
+
+                <div class="q objective" data-correct="c">
+                    <span class="q-tag tag-mcq">Multiple choice</span>
+                    <div class="q-text">23. Brownian motion is caused by: <span class="pts">(1 pt)</span></div>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="q23" value="a"> Gravity pulling large particles
+                            downward</label>
+                        <label class="option"><input type="radio" name="q23" value="b"> Large particles vibrating in a
+                            fixed position</label>
+                        <label class="option"><input type="radio" name="q23" value="c"> Large particles being hit from
+                            all directions by smaller, fast-moving fluid particles</label>
+                    </div>
+                    <div class="feedback-line"></div>
+                </div>
+
+                <div class="q objective" data-correct="true">
+                    <span class="q-tag tag-tf">True / False</span>
+                    <div class="q-text">24. True or False: Most matter in outer space, such as stars and cosmic nebulae,
+                        exists in the plasma state. <span class="pts">(1 pt)</span></div>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="q24" value="true"> True</label>
+                        <label class="option"><input type="radio" name="q24" value="false"> False</label>
+                    </div>
+                    <div class="feedback-line"></div>
+                </div>
+
+                <div class="q scenario" id="wq14">
+                    <span class="q-tag tag-happens">What happens when</span>
+                    <div class="q-text">25. What happens to a gas when it is passed through a very high electric field,
+                        such as inside a plasma air purifier? <span class="pts">(written)</span></div>
+                    <textarea placeholder="Describe what happens..."></textarea>
+                    <div class="model-answer"><b>Model answer</b>The gas becomes ionized — it splits into positively
+                        charged ions and free negatively charged electrons, forming plasma. The resulting charged
+                        particles can then break down pollutants and kill germs and viruses.</div>
+                </div>
+
+                <div class="q written" id="wq15">
+                    <span class="q-tag tag-reason">Give reason for</span>
+                    <div class="q-text">26. Give a reason why plasma is considered a distinct, fourth state of matter
+                        rather than just a type of gas. <span class="pts">(written)</span></div>
+                    <textarea placeholder="Type your reasoning here..."></textarea>
+                    <div class="model-answer"><b>Model answer</b>Unlike an ordinary gas made of neutral particles,
+                        plasma consists of a mixture of positively charged ions and free negatively charged electrons.
+                        This ionized composition gives plasma different behavior and properties from a normal gas, so it
+                        is classified as its own state of matter.</div>
+                </div>
+            </section>
+
+            <div class="submit-wrap">
+                <button id="submitBtn" type="button">Submit quiz</button>
+            </div>
+
+            <footer class="sign">Unit 1 · Matter and Energy — Lesson 1: States of Matter</footer>
+        </div>
+
+        <!-- ===================== RESULTS PAGE ===================== -->
+        <div class="page" id="resultsPage">
+            <div class="results-hero">
+                <div class="eyebrow">
+                    <svg viewBox="0 0 16 16" fill="none">
+                        <circle cx="8" cy="8" r="6" stroke="#B23A3A" stroke-width="1.6" />
+                    </svg>
+                    Report card
+                </div>
+                <h1>Quiz results</h1>
+                <div class="results-student">
+                    <span>Name: <b id="rsName">—</b></span>
+                    <span>Phone: <b id="rsPhone">—</b></span>
+                    <span>Date: <b id="rsDate">—</b></span>
+                </div>
+            </div>
+
+            <div class="score-hero">
+                <div class="big" id="rsScoreBig">0 / 21</div>
+                <div class="label">Objective score</div>
+                <div class="pct" id="rsPct">0%</div>
+            </div>
+
+            <div class="breakdown">
+                <h3>Section-by-section breakdown</h3>
+                <div id="rsBreakdown"></div>
+            </div>
+
+            <div class="written-note">
+                <b
+                    style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:4px;">
+                    Written questions</b>
+                This quiz includes 9 written questions that aren't auto-graded. Go back and use "Show model answer" on
+                each one to self-check, or hand this notebook to your teacher for review.
+            </div>
+
+            <div class="results-actions">
+                <button class="retake-btn" type="button" id="retakeBtn">← Back to quiz / review answers</button>
+            </div>
+
+            <footer class="sign">Unit 1 · Matter and Energy — Lesson 1: States of Matter</footer>
+        </div>
+    </div>
+
+    <script>
+        const WRITTEN_MAX = 2; // points per written / scenario question
+
+        const nameInput = document.getElementById('studentName');
+        const phoneInput = document.getElementById('studentPhone');
+        const siError = document.getElementById('siError');
+        const submitBtn = document.getElementById('submitBtn');
+
+        function gradeObjective() {
+            let totalScore = 0;
+            let totalPossible = 0;
+            const sectionResults = [];
+
+            document.querySelectorAll('section.block').forEach(block => {
+                const title = block.querySelector('h2').textContent;
+                const objectiveQs = block.querySelectorAll('.q.objective');
+                let sectionScore = 0;
+
+                objectiveQs.forEach(q => {
+                    const correct = q.getAttribute('data-correct');
+                    const checked = q.querySelector('input[type=radio]:checked');
+                    const feedback = q.querySelector('.feedback-line');
+                    const options = q.querySelectorAll('.option');
+                    options.forEach(o => o.classList.remove('correct-mark', 'wrong-mark'));
+
+                    options.forEach(o => {
+                        const input = o.querySelector('input');
+                        if (input.value === correct) { o.classList.add('correct-mark'); }
+                    });
+
+                    feedback.classList.add('show');
+                    if (checked && checked.value === correct) {
+                        sectionScore++;
+                        feedback.textContent = 'Correct.';
+                        feedback.classList.add('ok');
+                        feedback.classList.remove('no');
+                    } else {
+                        if (checked) {
+                            const wrongOpt = [...options].find(o => o.querySelector('input').value === checked.value);
+                            if (wrongOpt) wrongOpt.classList.add('wrong-mark');
+                        }
+                        feedback.textContent = checked ? 'Not quite — correct answer highlighted above.' : 'Not answered — correct answer highlighted above.';
+                        feedback.classList.add('no');
+                        feedback.classList.remove('ok');
+                    }
+                });
+
+                if (objectiveQs.length > 0) {
+                    sectionResults.push({ title, score: sectionScore, total: objectiveQs.length });
+                    totalScore += sectionScore;
+                    totalPossible += objectiveQs.length;
+                }
+            });
+
+            return { totalScore, totalPossible, sectionResults };
+        }
+
+        function collectWrittenItems() {
+            const items = [];
+            document.querySelectorAll('.q.written, .q.scenario').forEach(q => {
+                const qNumMatch = q.querySelector('.q-text').textContent.trim().match(/^(\d+)\./);
+                const qNum = qNumMatch ? qNumMatch[1] : '';
+                const qText = q.querySelector('.q-text').textContent.replace(/\(written\)/i, '').trim();
+                const studentAnswer = q.querySelector('textarea').value.trim();
+                const modelAnswerRaw = q.querySelector('.model-answer').textContent;
+                const modelAnswer = modelAnswerRaw.replace(/^Model answer/i, '').trim();
+                items.push({ id: q.id, num: qNum, question: qText, modelAnswer, studentAnswer });
+            });
+            return items;
+        }
+
+        async function gradeWrittenAnswers(items) {
+            const gradable = items.filter(i => i.studentAnswer.length > 0);
+            if (gradable.length === 0) {
+                return items.map(i => ({ id: i.id, score: 0, feedback: 'No answer was submitted for this question.' }));
+            }
+
+            const payload = gradable.map(i => ({ id: i.id, question: i.question, model_answer: i.modelAnswer, student_answer: i.studentAnswer }));
+
+            const systemPrompt = `You are grading short written answers on a middle-school "States of Matter" science quiz. For each item, compare the student's answer to the model answer and award a score from 0 to ${WRITTEN_MAX} (integers only, ${WRITTEN_MAX} = fully correct reasoning, 1 = partially correct, 0 = missing or incorrect). Be encouraging but fair — full credit does not require exact wording, only correct scientific reasoning. Give one short feedback sentence per item (under 25 words). Respond with ONLY a valid JSON array, no markdown, no preamble, in this exact shape: [{"id":"...","score":0,"feedback":"..."}]`;
+
+            try {
+                const response = await fetch("https://api.anthropic.com/v1/messages", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        model: "claude-sonnet-4-6",
+                        max_tokens: 1000,
+                        system: systemPrompt,
+                        messages: [
+                            { role: "user", content: JSON.stringify(payload) }
+                        ]
+                    })
+                });
+                const data = await response.json();
+                const text = data.content.filter(b => b.type === "text").map(b => b.text).join("");
+                const clean = text.replace(/```json|```/g, "").trim();
+                const parsed = JSON.parse(clean);
+
+                const parsedMap = {};
+                parsed.forEach(p => { parsedMap[p.id] = p; });
+
+                return items.map(i => {
+                    if (i.studentAnswer.length === 0) {
+                        return { id: i.id, score: 0, feedback: 'No answer was submitted for this question.' };
+                    }
+                    const p = parsedMap[i.id];
+                    return p ? { id: i.id, score: Math.max(0, Math.min(WRITTEN_MAX, Number(p.score) || 0)), feedback: p.feedback || '' }
+                        : { id: i.id, score: 0, feedback: 'Could not be auto-graded — please review manually.' };
+                });
+            } catch (err) {
+                console.error('Grading error:', err);
+                return items.map(i => ({ id: i.id, score: 0, feedback: 'Auto-grading unavailable right now — please review manually.' }));
+            }
+        }
+
+        submitBtn.addEventListener('click', async () => {
+            const name = nameInput.value.trim();
+            const phone = phoneInput.value.trim();
+
+            if (!name || !phone) {
+                nameInput.classList.toggle('field-error', !name);
+                phoneInput.classList.toggle('field-error', !phone);
+                siError.classList.add('show');
+                document.querySelector('.student-info').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            nameInput.classList.remove('field-error');
+            phoneInput.classList.remove('field-error');
+            siError.classList.remove('show');
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Grading your answers…';
+
+            const { totalScore: objScore, totalPossible: objPossible, sectionResults } = gradeObjective();
+            const writtenItems = collectWrittenItems();
+            const writtenGrades = await gradeWrittenAnswers(writtenItems);
+
+            const writtenScore = writtenGrades.reduce((sum, g) => sum + g.score, 0);
+            const writtenPossible = writtenItems.length * WRITTEN_MAX;
+            const overallScore = objScore + writtenScore;
+            const overallPossible = objPossible + writtenPossible;
+
+            // Populate results header
+            document.getElementById('rsName').textContent = name;
+            document.getElementById('rsPhone').textContent = phone;
+            document.getElementById('rsDate').textContent = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('rsScoreBig').textContent = overallScore + ' / ' + overallPossible;
+            const pct = overallPossible ? Math.round((overallScore / overallPossible) * 100) : 0;
+            document.getElementById('rsPct').textContent = pct + '%';
+
+            // Objective breakdown
+            const bdContainer = document.getElementById('rsBreakdown');
+            bdContainer.innerHTML = '';
+            sectionResults.forEach(sr => {
+                const fillPct = sr.total ? Math.round((sr.score / sr.total) * 100) : 0;
+                const row = document.createElement('div');
+                row.className = 'bd-row';
+                row.innerHTML = `
+                    <div class="bd-title">${sr.title}</div>
+                    <div class="bd-bar"><div class="bd-bar-fill" style="width:${fillPct}%"></div></div>
+                    <div class="bd-score">${sr.score}/${sr.total}</div>
+                `;
+                bdContainer.appendChild(row);
+            });
+            const objRow = document.createElement('div');
+            objRow.className = 'bd-row';
+            objRow.innerHTML = `<div class="bd-title"><b>Objective total</b></div><div class="bd-bar"></div><div class="bd-score"><b>${objScore}/${objPossible}</b></div>`;
+            bdContainer.appendChild(objRow);
+
+            // Written answers grading list
+            const wrContainer = document.getElementById('rsWritten');
+            wrContainer.innerHTML = '';
+            const itemById = {};
+            writtenItems.forEach(i => { itemById[i.id] = i; });
+            writtenGrades.forEach(g => {
+                const item = itemById[g.id];
+                const row = document.createElement('div');
+                row.className = 'wr-row';
+                row.innerHTML = `
+                    <div class="wr-head">
+                        <div class="wr-q">${item ? item.question : ''}</div>
+                        <div class="wr-score">${g.score}/${WRITTEN_MAX}</div>
+                    </div>
+                    <div class="wr-feedback">${g.feedback}</div>
+                `;
+                wrContainer.appendChild(row);
+            });
+            const wrTotalRow = document.createElement('div');
+            wrTotalRow.className = 'bd-row';
+            wrTotalRow.innerHTML = `<div class="bd-title"><b>Written total</b></div><div class="bd-bar"></div><div class="bd-score"><b>${writtenScore}/${writtenPossible}</b></div>`;
+            wrContainer.appendChild(wrTotalRow);
+
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit quiz';
+
+            // Swap pages
+            document.getElementById('quizPage').style.display = 'none';
+            document.getElementById('resultsPage').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        document.getElementById('retakeBtn').addEventListener('click', () => {
+            document.getElementById('resultsPage').style.display = 'none';
+            document.getElementById('quizPage').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+
+</body>
+
+</html>
