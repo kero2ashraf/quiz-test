@@ -711,7 +711,7 @@
                 <div class="meta-row">
                     <span>Type: <b>Mixed</b></span>
                     <span>Sections: <b>7</b></span>
-                    <span>Objective points: <b>21</b></span>
+                    <span>Objective points: <b>11</b></span>
                     <span>Written questions: <b>9</b></span>
                 </div>
             </header>
@@ -1114,8 +1114,7 @@
                 <b
                     style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:4px;">
                     Note</b>
-                Written answers above were auto-graded by Claude for a quick estimate. Have your teacher review them for
-                a final grade.
+                Written answers require teacher review and are not automatically graded.
             </div>
 
             <div class="results-actions">
@@ -1196,48 +1195,13 @@
         }
 
         async function gradeWrittenAnswers(items) {
-            const gradable = items.filter(i => i.studentAnswer.length > 0);
-            if (gradable.length === 0) {
-                return items.map(i => ({ id: i.id, score: 0, feedback: 'No answer was submitted for this question.' }));
-            }
-
-            const payload = gradable.map(i => ({ id: i.id, question: i.question, model_answer: i.modelAnswer, student_answer: i.studentAnswer }));
-
-            const systemPrompt = `You are grading short written answers on a middle-school "States of Matter" science quiz. For each item, compare the student's answer to the model answer and award a score from 0 to ${WRITTEN_MAX} (integers only, ${WRITTEN_MAX} = fully correct reasoning, 1 = partially correct, 0 = missing or incorrect). Be encouraging but fair — full credit does not require exact wording, only correct scientific reasoning. Give one short feedback sentence per item (under 25 words). Respond with ONLY a valid JSON array, no markdown, no preamble, in this exact shape: [{"id":"...","score":0,"feedback":"..."}]`;
-
-            try {
-                const response = await fetch("https://api.anthropic.com/v1/messages", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        model: "claude-sonnet-4-6",
-                        max_tokens: 1000,
-                        system: systemPrompt,
-                        messages: [
-                            { role: "user", content: JSON.stringify(payload) }
-                        ]
-                    })
-                });
-                const data = await response.json();
-                const text = data.content.filter(b => b.type === "text").map(b => b.text).join("");
-                const clean = text.replace(/```json|```/g, "").trim();
-                const parsed = JSON.parse(clean);
-
-                const parsedMap = {};
-                parsed.forEach(p => { parsedMap[p.id] = p; });
-
-                return items.map(i => {
-                    if (i.studentAnswer.length === 0) {
-                        return { id: i.id, score: 0, feedback: 'No answer was submitted for this question.' };
-                    }
-                    const p = parsedMap[i.id];
-                    return p ? { id: i.id, score: Math.max(0, Math.min(WRITTEN_MAX, Number(p.score) || 0)), feedback: p.feedback || '' }
-                        : { id: i.id, score: 0, feedback: 'Could not be auto-graded — please review manually.' };
-                });
-            } catch (err) {
-                console.error('Grading error:', err);
-                return items.map(i => ({ id: i.id, score: 0, feedback: 'Auto-grading unavailable right now — please review manually.' }));
-            }
+            return items.map(i => ({
+                id: i.id,
+                score: 0,
+                feedback: i.studentAnswer.length
+                    ? 'Answer submitted. Teacher review required.'
+                    : 'No answer was submitted.'
+            }));
         }
 
         submitBtn.addEventListener('click', async () => {
